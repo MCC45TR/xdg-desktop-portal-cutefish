@@ -893,6 +893,11 @@ TEST_F(ScreenCastTest, Properties)
     EXPECT_EQ(values->at("version"), Variant(uint32_t(4)));
     EXPECT_EQ(values->at("AvailableSourceTypes"), Variant(uint32_t(3)));
     EXPECT_EQ(values->at("AvailableCursorModes"), Variant(uint32_t(3)));
+    EXPECT_EQ(screenCastCursorMode({}), 2u);
+    EXPECT_TRUE(screenCastPaintsCursor(screenCastCursorMode({})));
+    EXPECT_FALSE(screenCastPaintsCursor(screenCastCursorMode({{"cursor_mode", Variant(uint32_t(1))}})));
+    EXPECT_TRUE(screenCastPaintsCursor(screenCastCursorMode({{"cursor_mode", Variant(uint32_t(2))}})));
+    EXPECT_TRUE(screenCastPaintsCursor(screenCastCursorMode({{"cursor_mode", Variant(uint32_t(3))}})));
 }
 
 TEST_F(ScreenCastTest, SessionLifecycle)

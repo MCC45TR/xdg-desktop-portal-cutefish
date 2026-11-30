@@ -149,7 +149,7 @@ public:
     std::string appId;
     std::unique_ptr<base::dbus::Object> object;
     base::dbus::NameWatch ownerWatch;
-    uint32_t cursorMode = cursorHidden;
+    uint32_t cursorMode = cursorEmbedded;
     uint32_t persistMode = persistNone;
     bool started = false;
     bool closed = false;
@@ -318,8 +318,8 @@ private:
                 }))
                 continue;
             selected.push_back(target);
-            pending.push_back(std::make_unique<ScreenCastStream>(wayland, pipewire, target,
-                                                                 session->cursorMode == cursorEmbedded, framerate));
+            pending.push_back(std::make_unique<ScreenCastStream>(
+                    wayland, pipewire, target, screenCastPaintsCursor(session->cursorMode), framerate));
             ScreenCastStream *stream = pending.back().get();
             stream->onFailed = [this] {
                 finish(2);
@@ -417,6 +417,18 @@ void ScreenCastSession::close(bool notify)
     portal->deleteLater(this);
 }
 
+uint32_t screenCastCursorMode(const VariantMap &options)
+{
+    // Clients that prefer cursor metadata omit cursor_mode when metadata is
+    // not advertised, so default to embedded rather than hiding the pointer.
+    return optionUInt(options, "cursor_mode", cursorEmbedded);
+}
+
+bool screenCastPaintsCursor(uint32_t cursorMode)
+{
+    return (cursorMode & cursorEmbedded) != 0;
+}
+
 ScreenCastPortal::ScreenCastPortal(base::dbus::Connection *bus)
     : m_bus(bus)
     , m_object(bus, "/org/freedesktop/portal/desktop", "org.freedesktop.impl.portal.ScreenCast")
@@ -496,7 +508,7 @@ void ScreenCastPortal::selectSources(MethodCall &call)
         return;
     }
     const uint32_t types = optionUInt(options, "types", sourceMonitor);
-    const uint32_t cursorMode = optionUInt(options, "cursor_mode", cursorHidden);
+    const uint32_t cursorMode = screenCastCursorMode(options);
     const uint32_t persistMode = optionUInt(options, "persist_mode", persistNone);
     if (!(types & availableSourceTypes()) || (cursorMode & ~availableCursorModes()) || cursorMode == 0
         || persistMode > persistUntilRevoked) {

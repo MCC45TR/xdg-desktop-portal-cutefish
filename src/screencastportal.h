@@ -19,6 +19,8 @@ struct CaptureToplevel;
 cutefish::base::dbus::VariantMap screenCastSourceOptions(
         uint32_t types, const std::vector<CaptureOutput> &outputs,
         const std::vector<CaptureToplevel> &toplevels);
+uint32_t screenCastCursorMode(const cutefish::base::dbus::VariantMap &options);
+bool screenCastPaintsCursor(uint32_t cursorMode);
 
 class ScreenCastPortal
 {
