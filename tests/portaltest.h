@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // The portals on a private session bus, served from this process on its own
-// connection, with mock Cutefish services, ScreenSaver and file chooser.
+// connection, with mock Cutefish services, ScreenSaver and file and application choosers.
 
 #pragma once
 
+#include "appchooserportal.h"
 #include "filechooserportal.h"
 #include "inhibitportal.h"
 #include "screencastportal.h"
@@ -262,8 +263,10 @@ protected:
         settings = std::make_unique<SettingsPortal>(portalBus.get(), config);
         inhibit = std::make_unique<InhibitPortal>(portalBus.get());
         fileChooser = std::make_unique<FileChooserPortal>(portalBus.get());
+        appChooser = std::make_unique<AppChooserPortal>(portalBus.get());
         screenCast = std::make_unique<ScreenCastPortal>(portalBus.get());
-        ASSERT_TRUE(settings->publish() && inhibit->publish() && fileChooser->publish() && screenCast->publish());
+        ASSERT_TRUE(settings->publish() && inhibit->publish() && fileChooser->publish() && appChooser->publish()
+                    && screenCast->publish());
         // The previous test's connection may still be leaving the bus.
         ASSERT_TRUE(runUntil([&] { return portalBus->requestName(kService); }));
         runFor(20ms);
@@ -272,6 +275,7 @@ protected:
     void stopPortal()
     {
         screenCast.reset();
+        appChooser.reset();
         fileChooser.reset();
         inhibit.reset();
         settings.reset();
@@ -348,6 +352,7 @@ protected:
     std::unique_ptr<SettingsPortal> settings;
     std::unique_ptr<InhibitPortal> inhibit;
     std::unique_ptr<FileChooserPortal> fileChooser;
+    std::unique_ptr<AppChooserPortal> appChooser;
     std::unique_ptr<ScreenCastPortal> screenCast;
     std::unique_ptr<base::Process> frontend;
     std::vector<base::dbus::Message> events;

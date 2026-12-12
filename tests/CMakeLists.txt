@@ -1,7 +1,7 @@
 find_package(GTest REQUIRED)
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
 
-add_executable(portal-test portal_test.cpp portaltest.h)
+add_executable(portal-test portal_test.cpp appchooser_test.cpp portaltest.h)
 target_link_libraries(portal-test PRIVATE portal-core GTest::gtest)
 target_compile_definitions(portal-test PRIVATE
     PORTAL_EXECUTABLE="$<TARGET_FILE:xdg-desktop-portal-cutefish>"
