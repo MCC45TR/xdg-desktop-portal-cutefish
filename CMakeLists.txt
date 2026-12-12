@@ -34,6 +34,8 @@ endfunction()
 
 # Everything but main(), so the tests run the portals in their own process.
 add_library(portal-core STATIC
+    src/appchooserportal.cpp
+    src/appchooserportal.h
     src/inhibitportal.cpp
     src/inhibitportal.h
     src/settingsportal.cpp

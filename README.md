@@ -1,7 +1,7 @@
 # xdg-desktop-portal-cutefish
 
-The `xdg-desktop-portal` backend for Cutefish: Settings, FileChooser, Inhibit
-and ScreenCast.
+The `xdg-desktop-portal` backend for Cutefish: Settings, FileChooser,
+AppChooser, Inhibit and ScreenCast.
 
 ## Dependencies
 

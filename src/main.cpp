@@ -1,3 +1,4 @@
+#include "appchooserportal.h"
 #include "filechooserportal.h"
 #include "inhibitportal.h"
 #include "screencastportal.h"
@@ -72,8 +73,10 @@ int main(int argc, char *argv[])
     SettingsPortal settings(bus, base::paths::cutefishConfig("services"));
     InhibitPortal inhibit(bus);
     FileChooserPortal fileChooser(bus);
+    AppChooserPortal appChooser(bus);
     ScreenCastPortal screenCast(bus);
-    if (!settings.publish() || !inhibit.publish() || !fileChooser.publish() || !screenCast.publish()) {
+    if (!settings.publish() || !inhibit.publish() || !fileChooser.publish() || !appChooser.publish()
+        || !screenCast.publish()) {
         CF_CRITICAL(base::LogCategory::defaultCategory()) << "Cannot export the portals";
         return 1;
     }
