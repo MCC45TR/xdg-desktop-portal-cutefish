@@ -134,6 +134,10 @@ private:
             return;
         }
         VariantMap results {{"choice", Variant(choice)}};
+        // The caller's token may have expired while the chooser was open.
+        const std::string chosenToken = reply["activation_token"].toString();
+        if (!chosenToken.empty())
+            activationToken = chosenToken;
         if (!activationToken.empty())
             results["activation_token"] = Variant(activationToken);
         finish(0, results);

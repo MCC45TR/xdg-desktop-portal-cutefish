@@ -76,6 +76,18 @@ protected:
     }
 };
 
+TEST_F(AppChooserTest, PrefersTheFreshChooserInputToken)
+{
+    ApplicationChooserService chooser(R"({"response":0,"choice":"org.example.Editor","activation_token":"click"})");
+    const auto [response, results] = choose("activate");
+    ASSERT_EQ(response, 0u);
+    EXPECT_EQ(results.at("activation_token"), Variant(std::string("click")));
+
+    const auto [secondResponse, secondResults] = choose("again", {{"activation_token", Variant(std::string("old"))}});
+    ASSERT_EQ(secondResponse, 0u);
+    EXPECT_EQ(secondResults.at("activation_token"), Variant(std::string("click")));
+}
+
 TEST_F(AppChooserTest, ForwardsTheRequestAndAnswersTheChoice)
 {
     ApplicationChooserService chooser(R"({"response": 0, "choice": "org.example.Editor"})");
