@@ -73,7 +73,7 @@ public:
     WaylandCapture &operator=(const WaylandCapture &) = delete;
 
     // Connects on first use; a broken connection is dropped and retried here.
-    bool connectToDisplay();
+    bool connectToDisplay(const char *name = nullptr);
     bool captureAvailable() const;
 
     std::vector<CaptureOutput> outputs() const;

@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
+#include <poll.h>
 #include <sys/epoll.h>
 #include <utility>
 #include <ext-foreign-toplevel-list-v1-client-protocol.h>
@@ -262,11 +263,19 @@ WaylandCapture::~WaylandCapture()
     disconnect();
 }
 
-bool WaylandCapture::connectToDisplay()
+bool WaylandCapture::connectToDisplay(const char *name)
 {
-    if (m_display)
-        return true;
-    m_display = wl_display_connect(nullptr);
+    if (m_display) {
+        if (m_dispatching)
+            return captureAvailable() && !m_disconnectPending;
+        // The next request can arrive before the event loop sees the hangup.
+        pollfd socket {wl_display_get_fd(m_display), 0, 0};
+        if (captureAvailable() && !m_disconnectPending && !wl_display_get_error(m_display)
+            && poll(&socket, 1, 0) == 0)
+            return true;
+        disconnect();
+    }
+    m_display = wl_display_connect(name);
     if (!m_display) {
         CF_WARNING(base::LogCategory::defaultCategory())
                 << "Cannot connect to the Wayland display for screen capture";
@@ -504,7 +513,10 @@ void WaylandCapture::scheduleDisconnect()
     if (m_disconnectPending || !m_display)
         return;
     m_disconnectPending = true;
-    later(m_alive, [this] { disconnect(); });
+    later(m_alive, [this] {
+        if (m_disconnectPending)
+            disconnect();
+    });
 }
 
 void WaylandCapture::dispatch()
@@ -533,9 +545,10 @@ void WaylandCapture::dispatch()
 
 void WaylandCapture::disconnect()
 {
-    m_disconnectPending = false;
     if (!m_display)
         return;
+    // Releasing a session can flush the broken socket again.
+    m_disconnectPending = true;
     CF_WARNING(base::LogCategory::defaultCategory()) << "Lost the Wayland display used for screen capture";
     // An import the compositor will never answer fails now, while its
     // session is still whole.
@@ -585,6 +598,7 @@ void WaylandCapture::disconnect()
     m_shm = nullptr;
     m_registry = nullptr;
     m_display = nullptr;
+    m_disconnectPending = false;
 }
 
 CaptureSession::CaptureSession(WaylandCapture *wayland, ext_image_copy_capture_session_v1 *session)
